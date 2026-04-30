@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Past Participle Treasure Hunter</title>
+
+    <style>
+      body {
+        background-image: url("assets/background.png");
+        background-size: cover;
+        background-position: center;
+        background-color: #002b36;
+        color: #eee8d5;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+        text-align: center;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .page {
+        background: rgba(0, 43, 54, 0.9);
+        padding: 30px;
+        border: 4px solid #586e75;
+        width: 90%;
+        max-width: 800px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      #japanese-text {
+        font-size: 30px;
+        color: #b58900;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      #question-text {
+        font-size: 50px;
+        line-height: 1.1;
+        margin: 10px 0;
+        color: #fff;
+      }
+
+      #score-board {
+        font-size: 1.5rem;
+        color: #b58900;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      .tnt-timer {
+        background-image: url("assets/tnt.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-color: transparent;
+        color: white;
+        font-weight: bold;
+        width: 150px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px auto;
+        font-size: 2rem;
+      }
+
+      .chest-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+        justify-items: center;
+      }
+      .chest-btn {
+        width: 120px;
+        height: 120px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        border: none;
+        cursor: pointer;
+        background-color: transparent;
+      }
+
+      button {
+        background: #268bd2;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 1.2rem;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+      }
+      .btn-quit {
+        background: #dc322f;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="page-start" class="page">
+      <h1 style="font-size: 60px">PAST PARTICIPLE <br />過去分詞</h1>
+      <button onclick="showPage('page-rules')">HOW TO PLAY</button><br />
+      <button onclick="initGame('normal', 20); showPage('page-quiz')">
+        PLAY</button
+      ><br />
+      <button
+        style="background: #859900"
+        onclick="initGame('extra', 20); showPage('page-quiz')"
+      >
+        EXTRA CHALLENGE
+      </button>
+    </div>
+
+    <div id="page-rules" class="page hidden">
+      <h2>RULES</h2>
+      <p>
+        Answer correctly to open a chest! <br />正しく答えて、宝箱を開けよう！
+      </p>
+      <button onclick="showPage('page-start')">BACK</button>
+    </div>
+
+    <div id="page-quiz" class="page hidden">
+      <div id="score-board">
+        Question: <span id="q-current">1</span> / <span id="q-total">20</span>
+      </div>
+
+      <div class="tnt-timer"><span id="timer-val">10</span></div>
+
+      <div id="japanese-text"></div>
+      <div id="question-text"></div>
+
+      <button id="btn-reveal" onclick="revealAnswer(false)">
+        REVEAL ANSWER
+      </button>
+
+      <div id="answer-section" class="hidden">
+        <h1 id="answer-text" style="color: red; font-size: 3rem"></h1>
+
+        <button id="btn-win" onclick="showPage('page-chest')">
+          CHOOSE A CHEST
+        </button>
+        <button id="btn-next" class="hidden" onclick="checkGameOver()">
+          NEXT QUESTION
+        </button>
+      </div>
+      <br />
+      <button class="btn-quit" onclick="quitGame()">QUIT GAME</button>
+    </div>
+
+    <div id="page-chest" class="page hidden">
+      <h2>CHOOSE A CHEST</h2>
+      <div class="chest-grid">
+        <button
+          class="chest-btn"
+          style="background-image: url('assets/red.png')"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url('assets/blue.png')"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url('assets/yellow.png')"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url('assets/green.png')"
+          onclick="win()"
+        ></button>
+      </div>
+    </div>
+
+    <div id="page-reward" class="page hidden">
+      <h2 id="win-text" style="font-size: 2.5rem">YOU WON!</h2>
+      <div
+        id="win-icon"
+        style="
+          width: 200px;
+          height: 200px;
+          background-size: contain;
+          background-repeat: no-repeat;
+          margin: 0 auto;
+        "
+      ></div>
+      <p id="reward-desc" style="font-size: 1.5rem; margin: 20px"></p>
+      <button onclick="checkGameOver();">NEXT QUESTION</button>
+    </div>
+
+    <div id="page-end" class="page hidden">
+      <h1 id="end-title" style="font-size: 3rem">GAME OVER</h1>
+      <p id="end-msg">Thanks for playing!</p>
+      <button onclick="showPage('page-start')">RESTART</button>
+    </div>
+
+    <script>
+      // --- AUDIO SETUP ---
+      const bgMusic = new Audio("assets/bg_music.mp3");
+      const chestSound = new Audio("assets/chest_sound.mp3");
+      const tickSound = new Audio("assets/tick_sound.mp3");
+      const timeoutSound = new Audio("assets/timeout_sound.mp3");
+      const winSound = new Audio("assets/win_sound.mp3");
+      bgMusic.loop = true;
+
+      // --- DATA (Keep this inside the script!) ---
+      const questions = [
+        {
+          j: "食べる",
+          qNormal: "EAT - ATE - ???",
+          qExtra: "EAT 過去分詞",
+          a: "EATEN",
+        },
+        {
+          j: "走る",
+          qNormal: "RUN - RAN - ???",
+          qExtra: "RUN 過去分詞",
+          a: "RUN",
+        },
+        {
+          j: "見つける",
+          qNormal: "FIND - FOUND - ???",
+          qExtra: "FIND 過去分詞",
+          a: "FOUND",
+        },
+        {
+          j: "行く",
+          qNormal: "GO - WENT - ???",
+          qExtra: "GO 過去分詞",
+          a: "GONE",
+        },
+        {
+          j: "見る",
+          qNormal: "SEE - SAW - ???",
+          qExtra: "SEE 過去分詞",
+          a: "SEEN",
+        },
+        {
+          j: "読む",
+          qNormal: "READ - READ - ???",
+          qExtra: "READ 過去分詞",
+          a: "READ",
+        },
+        {
+          j: "書く",
+          qNormal: "WRITE - WROTE - ???",
+          qExtra: "WRITE 過去分詞",
+          a: "WRITTEN",
+        },
+        {
+          j: "取る",
+          qNormal: "TAKE - TOOK - ???",
+          qExtra: "TAKE 過去分詞",
+          a: "TAKEN",
+        },
+        {
+          j: "〜である",
+          qNormal: "AM/IS/ARE - WAS/WERE - ???",
+          qExtra: "AM/IS/ARE 過去分詞",
+          a: "BEEN",
+        },
+        {
+          j: "話す",
+          qNormal: "SPEAK - SPOKE - ???",
+          qExtra: "SPEAK 過去分詞",
+          a: "SPOKEN",
+        },
+        {
+          j: "する",
+          qNormal: "DO - DID - ???",
+          qExtra: "DO 過去分詞",
+          a: "DONE",
+        },
+        {
+          j: "持っている",
+          qNormal: "HAVE - HAD - ???",
+          qExtra: "HAVE 過去分詞",
+          a: "HAD",
+        },
+        {
+          j: "飲む",
+          qNormal: "DRINK - DRANK - ???",
+          qExtra: "DRINK 過去分詞",
+          a: "DRUNK",
+        },
+        {
+          j: "買う",
+          qNormal: "BUY - BOUGHT - ???",
+          qExtra: "BUY 過去分詞",
+          a: "BOUGHT",
+        },
+        {
+          j: "作る",
+          qNormal: "MAKE - MADE - ???",
+          qExtra: "MAKE 過去分詞",
+          a: "MADE",
+        },
+        {
+          j: "遊ぶ",
+          qNormal: "PLAY - PLAYED - ???",
+          qExtra: "PLAY 過去分詞",
+          a: "PLAYED",
+        },
+        {
+          j: "教える",
+          qNormal: "TEACH - TAUGHT - ???",
+          qExtra: "TEACH 過去分詞",
+          a: "TAUGHT",
+        },
+        {
+          j: "訪れる",
+          qNormal: "VISIT - VISITED - ???",
+          qExtra: "VISIT 過去分詞",
+          a: "VISITED",
+        },
+        {
+          j: "やってみる",
+          qNormal: "TRY - TRIED - ???",
+          qExtra: "TRY 過去分詞",
+          a: "TRIED",
+        },
+        {
+          j: "伝える",
+          qNormal: "TELL - TOLD - ???",
+          qExtra: "TELL 過去分詞",
+          a: "TOLD",
+        },
+        {
+          j: "来る",
+          qNormal: "COME - CAME - ???",
+          qExtra: "COME 過去分詞",
+          a: "COME",
+        },
+        {
+          j: "捕まえる",
+          qNormal: "CATCH - CAUGHT - ???",
+          qExtra: "CATCH 過去分詞",
+          a: "CAUGHT",
+        },
+        {
+          j: "送る",
+          qNormal: "SEND - SENT - ???",
+          qExtra: "SEND 過去分詞",
+          a: "SENT",
+        },
+        {
+          j: "会う",
+          qNormal: "MEET - MET - ???",
+          qExtra: "MEET 過去分詞",
+          a: "MET",
+        },
+        {
+          j: "勝つ",
+          qNormal: "WIN - WON - ???",
+          qExtra: "WIN 過去分詞",
+          a: "WON",
+        },
+        {
+          j: "知っている",
+          qNormal: "KNOW - KNEW - ???",
+          qExtra: "KNOW 過去分詞",
+          a: "KNOWN",
+        },
+      ];
+
+      const rewards = {
+        ROW: {
+          img: "row.png",
+          desc: "All row sits down<br>(横の列の全員が座る)",
+        },
+        LINE: {
+          img: "line.png",
+          desc: "All column sits down<br>(縦の列の全員が座る)",
+        },
+        "CRISS CROSS": {
+          img: "crisscross.png",
+          desc: "Diagonal sits<br>(横と縦の列の全員が座れる)",
+        },
+        "ONLY ME": { img: "onlyme.png", desc: "You sit<br>(あなただけ座る)" },
+        BOYS: {
+          img: "boys.png",
+          desc: "All boys sit down and all girls stand up<br>(男の子全員が座り、女の子全員が立つ)",
+        },
+        GIRLS: {
+          img: "girls.png",
+          desc: "All girls sit down and all boys stand up<br>(女の子全員が座り、男の子全員が立つ)",
+        },
+      };
+
+      // --- GAME STATE ---
+      let timer;
+      let timeLeft = 60;
+      let currentQCount = 1;
+      let totalQuestions = 20;
+      let currentMode = "normal";
+      let currentPool = []; // For no-repeat logic
+
+      // --- FUNCTIONS ---
+      function stopAllSounds() {
+        [bgMusic, chestSound, tickSound, timeoutSound, winSound].forEach(
+          (s) => {
+            s.pause();
+            s.currentTime = 0;
+          }
+        );
+      }
+
+      function quitGame() {
+        stopTimer();
+        stopAllSounds();
+        showPage("page-end");
+      }
+
+      function checkGameOver() {
+        if (currentQCount >= totalQuestions) {
+          stopAllSounds();
+          showPage("page-end");
+        } else {
+          currentQCount++;
+          document.getElementById("q-current").innerText = currentQCount;
+          loadQuestion();
+          showPage("page-quiz");
+        }
+      }
+
+      function initGame(mode, num) {
+        currentMode = mode;
+        totalQuestions = num;
+        currentQCount = 1;
+
+        // Shuffle the deck
+        currentPool = [...questions].sort(() => Math.random() - 0.5);
+
+        document.getElementById("q-total").innerText = totalQuestions;
+        document.getElementById("q-current").innerText = currentQCount;
+
+        bgMusic
+          .play()
+          .catch((e) => console.log("Music blocked until user clicks"));
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const rand = currentPool.pop();
+
+        if (!rand) {
+          // If we run out of unique questions, reshuffle
+          currentPool = [...questions].sort(() => Math.random() - 0.5);
+          loadQuestion();
+          return;
+        }
+
+        document.getElementById("japanese-text").innerText = rand.j;
+        document.getElementById("question-text").innerText =
+          currentMode === "extra" ? rand.qExtra : rand.qNormal;
+        document.getElementById("answer-text").innerText = rand.a;
+
+        document.getElementById("btn-reveal").classList.remove("hidden");
+        document.getElementById("answer-section").classList.add("hidden");
+      }
+
+      function showPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        document.getElementById(pageId).classList.remove("hidden");
+        if (pageId === "page-quiz") startTimer();
+      }
+
+      function startTimer() {
+        timeLeft = 60;
+        document.getElementById("timer-val").innerText = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer-val").innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            timeoutSound.play().catch(() => {});
+            revealAnswer(true);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+      }
+
+      function revealAnswer(isTimeout) {
+        stopTimer();
+        document.getElementById("btn-reveal").classList.add("hidden");
+        document.getElementById("answer-section").classList.remove("hidden");
+
+        const btnWin = document.getElementById("btn-win");
+        const btnNext = document.getElementById("btn-next");
+
+        if (isTimeout) {
+          btnWin.classList.add("hidden");
+          btnNext.classList.remove("hidden");
+        } else {
+          btnWin.classList.remove("hidden");
+          btnNext.classList.add("hidden");
+        }
+      }
+
+      function win() {
+        chestSound.play().catch(() => {});
+        const keys = Object.keys(rewards);
+        const randomKey = keys[Math.floor(Math.random() * keys.length)];
+        const reward = rewards[randomKey];
+
+        document.getElementById("win-text").innerText = randomKey;
+        document.getElementById(
+          "win-icon"
+        ).style.backgroundImage = `url('assets/${reward.img}')`;
+        document.getElementById("reward-desc").innerHTML = reward.desc;
+
+        setTimeout(() => winSound.play().catch(() => {}), 500);
+        showPage("page-reward");
+      }
+    </script>
+  </body>
+</html>
